@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Catálogo de Repuestos - TuNombre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f4f9fe;
+            color: #1a2c3e;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #1e5a6f, #1e6f5c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #2c6e5e;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        /* Buscador */
+        .search-box {
+            text-align: center;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .search-box input {
+            width: 90%;
+            max-width: 480px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 60px;
+            outline: none;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .search-box input:focus {
+            border-color: #1e6f5c;
+            box-shadow: 0 0 0 3px rgba(30, 111, 92, 0.2);
+        }
+
+        /* Filtros */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: none;
+            padding: 8px 22px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-btn.active {
+            background: #1e6f5c;
+            color: white;
+        }
+
+        /* Grid de tarjetas */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.3rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #1e6f5c;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .marca-modelo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f2b3d;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .marca-modelo span {
+            font-weight: 400;
+            color: #4a6a7e;
+        }
+
+        .info-line {
+            margin: 6px 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .precio {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e6f5c;
+            margin-top: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e6f7f2;
+            color: #1e6f5c;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-top: 8px;
+        }
+
+        .loading,
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 3rem;
+            font-size: 1.1rem;
+            color: #5b6e8c;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #6c7e97;
+            border-top: 1px solid #e2edf2;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🔧 Catálogo de Repuestos</h1>
+        <div class="sub">Marca · Modelo · Calidad · Color · Precio</div>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar por marca, modelo, calidad o color...">
+    </div>
+
+    <div class="filters">
+        <button class="filter-btn active" data-filter="all">📦 Todos</button>
+        <button class="filter-btn" data-filter="repuesto">🛞 Repuestos</button>
+        <button class="filter-btn" data-filter="servicio">🛠️ Servicios</button>
+    </div>
+
+    <div id="productsContainer" class="grid">
+        <div class="loading">🔄 Cargando productos desde Google Sheets...</div>
+    </div>
+
+    <footer>
+        📍 Datos sincronizados desde tu hoja de cálculo · Actualización automática
+    </footer>
+</div>
+
+<script>
+    // ============================================================
+    // ✅ TU URL CORRECTA (formato CSV listo para usar)
+    // ============================================================
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSRBixIkKm5QW6rWfi37wa6VOSshRXDiYGDwiNP0dSTi6wFHuRNlpZ0GyDaNwnb3g/pub?output=csv";
+
+    // Estado global
+    let allProducts = [];
+    let currentFilter = "all";
+    let searchTerm = "";
+
+    // Elementos del DOM
+    const container = document.getElementById("productsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    // Cargar datos desde Google Sheets (CSV)
+    async function loadData() {
+        try {
+            container.innerHTML = `<div class="loading">📡 Conectando con Google Sheets...</div>`;
+            const response = await fetch(CSV_URL);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const csvText = await response.text();
+            parseCSV(csvText);
+        } catch (error) {
+            console.error("Error al cargar:", error);
+            container.innerHTML = `<div class="no-results">⚠️ No se pudo cargar el catálogo. Verifica que la hoja esté publicada como CSV (Archivo → Publicar en la web → CSV).<br><br>📌 Detalle: ${error.message}</div>`;
+        }
+    }
+
+    // Convertir CSV en array de objetos
+    function parseCSV(csvText) {
+        const lines = csvText.split(/\r?\n/);
+        if (lines.length < 2) {
+            allProducts = [];
+            render();
+            return;
+        }
+
+        // Obtener cabeceras y normalizarlas (minúsculas, sin espacios)
+        const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+
+        // Índices esperados (tus columnas exactas)
+        const idxMarca = headers.indexOf("marca");
+        const idxModelo = headers.indexOf("modelo");
+        const idxCalidad = headers.indexOf("calidad");
+        const idxColor = headers.indexOf("color");
+        const idxPrecio = headers.indexOf("precio unidad");
+        const idxTipo = headers.indexOf("tipo");   // opcional, si no existe todo es repuesto
+
+        if (idxMarca === -1 || idxModelo === -1) {
+            console.warn("Faltan columnas 'marca' o 'modelo'");
+            container.innerHTML = `<div class="no-results">⚠️ La hoja debe tener columnas 'Marca' y 'Modelo' como mínimo.</div>`;
+            allProducts = [];
+            render();
+            return;
+        }
+
+        const products = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (line === "") continue;
+
+            // Parseo manual de CSV respetando comillas
+            const row = parseCSVRow(line);
+            if (row.length === 0) continue;
+
+            const marca = row[idxMarca]?.trim() || "";
+            const modelo = row[idxModelo]?.trim() || "";
+            if (marca === "" && modelo === "") continue;
+
+            const calidad = idxCalidad !== -1 ? (row[idxCalidad]?.trim() || "") : "";
+            const color = idxColor !== -1 ? (row[idxColor]?.trim() || "") : "";
+            let precio = idxPrecio !== -1 ? (row[idxPrecio]?.trim() || "") : "";
+            let tipoRaw = idxTipo !== -1 ? (row[idxTipo]?.trim().toLowerCase() || "") : "";
+
+            // Limpiar precio (conservar símbolos comunes)
+            precio = precio.replace(/[^\d\.,€$]/g, '');
+
+            // Determinar tipo: si la columna 'tipo' dice 'servicio' -> servicio, sino repuesto
+            const tipo = (tipoRaw === "servicio") ? "servicio" : "repuesto";
+
+            products.push({
+                marca: marca,
+                modelo: modelo,
+                calidad: calidad,
+                color: color,
+                precio: precio || "Consultar",
+                tipo: tipo
+            });
+        }
+
+        allProducts = products;
+        render();
+    }
+
+    // Función robusta para dividir fila CSV (respeta comillas)
+    function parseCSVRow(str) {
+        const result = [];
+        let inQuote = false;
+        let current = "";
+        for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (ch === '"') {
+                inQuote = !inQuote;
+            } else if (ch === ',' && !inQuote) {
+                result.push(current.trim());
+                current = "";
+            } else {
+                current += ch;
+            }
+        }
+        result.push(current.trim());
+        return result;
+    }
+
+    // Filtrar según búsqueda y tipo (repuesto/servicio)
+    function getFilteredProducts() {
+        let filtered = allProducts;
+
+        // Filtro por tipo (repuesto / servicio)
+        if (currentFilter !== "all") {
+            filtered = filtered.filter(p => p.tipo === currentFilter);
+        }
+
+        // Filtro por texto de búsqueda
+        if (searchTerm.trim() !== "") {
+            const term = searchTerm.trim().toLowerCase();
+            filtered = filtered.filter(p =>
+                p.marca.toLowerCase().includes(term) ||
+                p.modelo.toLowerCase().includes(term) ||
+                p.calidad.toLowerCase().includes(term) ||
+                p.color.toLowerCase().includes(term) ||
+                p.precio.toLowerCase().includes(term)
+            );
+        }
+        return filtered;
+    }
+
+    // Renderizar las tarjetas en pantalla
+    function render() {
+        const filtered = getFilteredProducts();
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="no-results">✨ No hay productos o servicios que coincidan con tu búsqueda.</div>`;
+            return;
+        }
+
+        let html = "";
+        for (const p of filtered) {
+            html += `
+                <div class="card">
+                    <div class="marca-modelo">
+                        ${escapeHtml(p.marca)} <span>${escapeHtml(p.modelo)}</span>
+                    </div>
+                    ${p.calidad ? `<div class="info-line">🔧 Calidad: ${escapeHtml(p.calidad)}</div>` : ""}
+                    ${p.color ? `<div class="info-line">🎨 Color: ${escapeHtml(p.color)}</div>` : ""}
+                    <div class="precio">💰 ${escapeHtml(p.precio)}</div>
+                    <div class="badge">${p.tipo === "servicio" ? "🛠️ Servicio" : "🔩 Repuesto"}</div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // Protección contra HTML malicioso
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // --- EVENTOS ---
+    searchInput.addEventListener("input", (e) => {
+        searchTerm = e.target.value;
+        render();
+    });
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            filterBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentFilter = btn.getAttribute("data-filter");
+            render();
+        });
+    });
+
+    // Iniciar la carga de datos
+    loadData();
+</script>
+</body>
+</html>
