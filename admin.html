@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin UrbanTech</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, sans-serif;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            padding: 2rem;
+        }
+        .admin-container { max-width: 1200px; margin: 0 auto; }
+        .login-panel {
+            background: #2c2c2c;
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            border-radius: 28px;
+            text-align: center;
+        }
+        .login-panel h2 { color: #c0392b; margin-bottom: 1.5rem; }
+        .login-panel input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: none;
+            border-radius: 40px;
+            background: #3a3a3a;
+            color: white;
+        }
+        .login-panel button {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .error { color: #e67e22; margin-top: 1rem; }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2c2c2c;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+        }
+        .logout-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #2c2c2c;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tab-btn.active { background: #c0392b; color: white; }
+        .panel-section {
+            background: #2c2c2c;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        h2 { color: #c0392b; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 40px;
+            border: none;
+            background: #3a3a3a;
+            color: white;
+            font-size: 0.9rem;
+        }
+        textarea { border-radius: 20px; resize: vertical; }
+        button {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .item-list { max-height: 400px; overflow-y: auto; }
+        .item-card {
+            background: #3a3a3a;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .item-actions button {
+            background: #555;
+            margin-left: 5px;
+            padding: 5px 12px;
+        }
+        .inline-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .inline-form input { flex: 1; }
+        hr { margin: 20px 0; border-color: #444; }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .radio-group label { display: flex; align-items: center; gap: 5px; }
+        @media (max-width: 640px) { body { padding: 1rem; } }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <div id="loginPanel" class="login-panel">
+        <h2>🔐 Acceso Admin</h2>
+        <input type="password" id="adminPwd" placeholder="Contraseña">
+        <button id="loginBtn">Entrar</button>
+        <p id="loginError" class="error"></p>
+    </div>
+    <div id="adminContent" style="display: none;">
+        <div class="admin-header">
+            <h1>🛠️ UrbanTech Admin</h1>
+            <button id="logoutBtn" class="logout-btn">Cerrar sesión</button>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="mensaje">💬 Mensaje</button>
+            <button class="tab-btn" data-tab="animacion">🎉 Animación</button>
+            <button class="tab-btn" data-tab="categorias">📂 Categorías</button>
+            <button class="tab-btn" data-tab="productos">📦 Productos</button>
+        </div>
+        <div id="tabMensaje" class="panel-section">
+            <h2>Mensaje promocional (banner superior)</h2>
+            <textarea id="mensajeTexto" rows="2" style="border-radius: 20px;"></textarea>
+            <button id="guardarMensaje">Guardar mensaje</button>
+        </div>
+        <div id="tabAnimacion" class="panel-section" style="display: none;">
+            <h2>Animación de bienvenida</h2>
+            <div class="form-group">
+                <label>Activar animación:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="animActiva" value="true"> Sí</label>
+                    <label><input type="radio" name="animActiva" value="false"> No</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tipo de efecto:</label>
+                <select id="animTipo">
+                    <option value="confeti">🎉 Confeti</option>
+                    <option value="globos">🎈 Globos flotantes</option>
+                    <option value="nieve">❄️ Nieve / Copos</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Mensaje de bienvenida (puede ser largo):</label>
+                <textarea id="animMensaje" rows="3" placeholder="Ej. ¡Feliz Día de la Madre! Descuentos especiales..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Duración de la animación (segundos, máximo 180):</label>
+                <input type="number" id="animDuracion" min="0" max="180" step="1" value="5">
+                <small style="display: block; color: #aaa;">0 = sin animación, aunque el mensaje se mostrará igual si está activo.</small>
+            </div>
+            <button id="guardarAnimacion">Guardar configuración</button>
+        </div>
+        <div id="tabCategorias" class="panel-section" style="display: none;">
+            <h2>Gestionar categorías</h2>
+            <div class="inline-form">
+                <input type="text" id="nuevaCatNombre" placeholder="Nombre categoría (ej. Pantallas)">
+                <button id="agregarCategoria">➕ Agregar</button>
+            </div>
+            <hr>
+            <div id="listaCategorias" class="item-list"></div>
+        </div>
+        <div id="tabProductos" class="panel-section" style="display: none;">
+            <h2>Productos / Servicios</h2>
+            <div class="search-mini"><input type="text" id="searchProductoAdmin" placeholder="🔍 Buscar producto..."></div>
+            <button id="btnNuevoProducto">➕ Nuevo producto</button>
+            <div id="formProducto" style="margin-top: 15px; display: none; background: #3a3a3a; padding: 1rem; border-radius: 28px;">
+                <h3 id="formTitle">Agregar producto</h3>
+                <input type="hidden" id="editProductId">
+                <div class="form-group"><input type="text" id="prodNombre" placeholder="Nombre completo (ej. Pantalla Apple 6)" required></div>
+                <div class="form-group"><input type="text" id="prodMarca" placeholder="Marca"></div>
+                <div class="form-group"><input type="text" id="prodModelo" placeholder="Modelo"></div>
+                <div class="form-group"><input type="text" id="prodCalidad" placeholder="Calidad (opcional)"></div>
+                <div class="form-group"><input type="text" id="prodColor" placeholder="Color (opcional)"></div>
+                <div class="form-group"><input type="text" id="prodPrecio" placeholder="Precio (ej. Q110,00)" required></div>
+                <div class="form-group"><select id="prodCategoria"></select></div>
+                <button id="saveProductBtn">Guardar producto</button>
+                <button id="cancelProductBtn" style="background: #555;">Cancelar</button>
+            </div>
+            <div id="listaProductos" class="item-list" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "urbanTechData";
+    const ADMIN_PASSWORD = "admin123";
+    function getData() { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
+    function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY })); }
+
+    let allCategories = [], allProducts = [];
+    function loadDataToMemory() {
+        const data = getData();
+        if (data) {
+            allCategories = data.categorias || [];
+            allProducts = data.productos || [];
+        }
+    }
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+    }
+    function renderCategoriasList() {
+        loadDataToMemory();
+        const container = document.getElementById("listaCategorias");
+        if (!container) return;
+        if (allCategories.length === 0) { container.innerHTML = "<p>No hay categorías.</p>"; return; }
+        let html = "";
+        allCategories.forEach(cat => {
+            html += `<div class="item-card">
+                        <div><strong>${escapeHtml(cat.nombre)}</strong> (id: ${cat.id})</div>
+                        <div class="item-actions">
+                            <button class="edit-cat" data-id="${cat.id}" data-nombre="${cat.nombre}">✏️ Editar</button>
+                            <button class="delete-cat" data-id="${cat.id}">🗑️ Eliminar</button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll(".edit-cat").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.id, nombre = btn.dataset.nombre;
+                const nuevo = prompt("Nuevo nombre:", nombre);
+                if (nuevo && nuevo.trim()) {
+                    let data = getData();
+                    const idx = data.categorias.findIndex(c => c.id === id);
+                    if (idx !== -1) {
+                        data.categorias[idx].nombre = nuevo.trim();
+                        saveData(data);
+                        renderCategoriasList();
+                        populateCategoriaSelect();
+                    }
+                }
+            });
+        });
+        document.querySelectorAll(".delete-cat").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (confirm("¿Eliminar categoría? Los productos quedarán sin categoría.")) {
+                    let data = getData();
+                    data.categorias = data.categorias.filter(c => c.id !== btn.dataset.id);
+                    saveData(data);
+                    renderCategoriasList();
+                    populateCategoriaSelect();
+                    renderProductosList();
+                }
+            });
+        });
+    }
+    function renderProductosList() {
+        loadDataToMemory();
+        const search = document.getElementById("searchProductoAdmin")?.value.toLowerCase() || "";
+        let filtered = allProducts.filter(p => p.nombre.toLowerCase().includes(search) || (p.marca && p.marca.toLowerCase().includes(search)) || (p.modelo && p.modelo.toLowerCase().includes(search)));
+        const container = document.getElementById("listaProductos");
+        if (!container) return;
+        if (filtered.length === 0) { container.innerHTML = "<p>No hay productos.</p>"; return; }
+        let html = "";
+        filtered.forEach(p => {
+            const cat = allCategories.find(c => c.id === p.categoriaId);
+            const catNombre = cat ? cat.nombre : "Sin categoría";
+            html += `<div class="item-card">
+                        <div><strong>${escapeHtml(p.nombre)}</strong><br>Marca: ${escapeHtml(p.marca)} | Modelo: ${escapeHtml(p.modelo)} | Precio: ${escapeHtml(p.precio)}<br>Categoría: ${escapeHtml(catNombre)}</div>
+                        <div class="item-actions">
+                            <button class="edit-product" data-id="${p.id}">✏️ Editar</button>
+                            <button class="delete-product" data-id="${p.id}">🗑️ Eliminar</button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll(".edit-product").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = parseInt(btn.dataset.id);
+                const prod = allProducts.find(p => p.id === id);
+                if (prod) {
+                    document.getElementById("editProductId").value = prod.id;
+                    document.getElementById("prodNombre").value = prod.nombre || "";
+                    document.getElementById("prodMarca").value = prod.marca || "";
+                    document.getElementById("prodModelo").value = prod.modelo || "";
+                    document.getElementById("prodCalidad").value = prod.calidad || "";
+                    document.getElementById("prodColor").value = prod.color || "";
+                    document.getElementById("prodPrecio").value = prod.precio || "";
+                    document.getElementById("prodCategoria").value = prod.categoriaId || "";
+                    document.getElementById("formTitle").innerText = "Editar producto";
+                    document.getElementById("formProducto").style.display = "block";
+                }
+            });
+        });
+        document.querySelectorAll(".delete-product").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (confirm("¿Eliminar producto?")) {
+                    let data = getData();
+                    data.productos = data.productos.filter(p => p.id !== parseInt(btn.dataset.id));
+                    saveData(data);
+                    renderProductosList();
+                }
+            });
+        });
+    }
+    function populateCategoriaSelect() {
+        loadDataToMemory();
+        let options = '<option value="">Seleccionar categoría</option>';
+        allCategories.forEach(c => options += `<option value="${c.id}">${escapeHtml(c.nombre)}</option>`);
+        document.getElementById("prodCategoria").innerHTML = options;
+    }
+    function resetProductForm() {
+        document.getElementById("editProductId").value = "";
+        document.getElementById("prodNombre").value = "";
+        document.getElementById("prodMarca").value = "";
+        document.getElementById("prodModelo").value = "";
+        document.getElementById("prodCalidad").value = "";
+        document.getElementById("prodColor").value = "";
+        document.getElementById("prodPrecio").value = "";
+        document.getElementById("prodCategoria").value = "";
+        document.getElementById("formTitle").innerText = "Agregar producto";
+        document.getElementById("formProducto").style.display = "none";
+    }
+    function loadMensajeYAnimacion() {
+        const data = getData();
+        if (data) {
+            document.getElementById("mensajeTexto").value = data.mensaje || "";
+            if (data.animacion) {
+                document.querySelector(`input[name="animActiva"][value="${data.animacion.activa}"]`).checked = true;
+                document.getElementById("animTipo").value = data.animacion.tipo || "confeti";
+                document.getElementById("animMensaje").value = data.animacion.mensaje || "";
+                document.getElementById("animDuracion").value = data.animacion.duracion || 5;
+            }
+        }
+    }
+    document.getElementById("guardarMensaje")?.addEventListener("click", () => {
+        let data = getData();
+        data.mensaje = document.getElementById("mensajeTexto").value;
+        saveData(data);
+        alert("Mensaje guardado");
+    });
+    document.getElementById("guardarAnimacion")?.addEventListener("click", () => {
+        let data = getData();
+        const activa = document.querySelector('input[name="animActiva"]:checked')?.value === "true";
+        let duracion = parseInt(document.getElementById("animDuracion").value);
+        if (isNaN(duracion)) duracion = 5;
+        duracion = Math.min(180, Math.max(0, duracion));
+        data.animacion = {
+            activa: activa,
+            tipo: document.getElementById("animTipo").value,
+            mensaje: document.getElementById("animMensaje").value,
+            duracion: duracion
+        };
+        saveData(data);
+        alert("Animación guardada");
+    });
+    function showTab(tabId) {
+        document.getElementById("tabMensaje").style.display = tabId === "mensaje" ? "block" : "none";
+        document.getElementById("tabAnimacion").style.display = tabId === "animacion" ? "block" : "none";
+        document.getElementById("tabCategorias").style.display = tabId === "categorias" ? "block" : "none";
+        document.getElementById("tabProductos").style.display = tabId === "productos" ? "block" : "none";
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            if (btn.dataset.tab === tabId) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+        if (tabId === "categorias") renderCategoriasList();
+        if (tabId === "productos") { populateCategoriaSelect(); renderProductosList(); }
+        if (tabId === "mensaje" || tabId === "animacion") loadMensajeYAnimacion();
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    });
+    document.getElementById("loginBtn").addEventListener("click", () => {
+        if (document.getElementById("adminPwd").value === ADMIN_PASSWORD) {
+            document.getElementById("loginPanel").style.display = "none";
+            document.getElementById("adminContent").style.display = "block";
+            showTab("mensaje");
+        } else {
+            document.getElementById("loginError").innerText = "Contraseña incorrecta";
+        }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        document.getElementById("loginPanel").style.display = "block";
+        document.getElementById("adminContent").style.display = "none";
+        document.getElementById("adminPwd").value = "";
+    });
+    document.getElementById("btnNuevoProducto")?.addEventListener("click", () => { resetProductForm(); document.getElementById("formProducto").style.display = "block"; });
+    document.getElementById("cancelProductBtn")?.addEventListener("click", resetProductForm);
+    document.getElementById("saveProductBtn")?.addEventListener("click", () => {
+        const id = document.getElementById("editProductId").value ? parseInt(document.getElementById("editProductId").value) : null;
+        const nombre = document.getElementById("prodNombre").value.trim();
+        if (!nombre) return alert("Nombre requerido");
+        const marca = document.getElementById("prodMarca").value.trim();
+        const modelo = document.getElementById("prodModelo").value.trim();
+        const calidad = document.getElementById("prodCalidad").value.trim();
+        const color = document.getElementById("prodColor").value.trim();
+        const precio = document.getElementById("prodPrecio").value.trim();
+        const categoriaId = document.getElementById("prodCategoria").value;
+        if (!categoriaId) return alert("Selecciona categoría");
+        let data = getData();
+        if (!data.productos) data.productos = [];
+        if (id) {
+            const idx = data.productos.findIndex(p => p.id === id);
+            if (idx !== -1) data.productos[idx] = { ...data.productos[idx], nombre, marca, modelo, calidad, color, precio, categoriaId };
+        } else {
+            const newId = data.productos.length ? Math.max(...data.productos.map(p => p.id)) + 1 : 1;
+            data.productos.push({ id: newId, nombre, marca, modelo, calidad, color, precio, categoriaId });
+        }
+        saveData(data);
+        renderProductosList();
+        resetProductForm();
+    });
+    document.getElementById("searchProductoAdmin")?.addEventListener("input", () => renderProductosList());
+    document.getElementById("agregarCategoria")?.addEventListener("click", () => {
+        const nombre = document.getElementById("nuevaCatNombre").value.trim();
+        if (!nombre) return alert("Escribe nombre");
+        const newId = "cat_" + Date.now();
+        let data = getData();
+        if (!data.categorias) data.categorias = [];
+        data.categorias.push({ id: newId, nombre: nombre });
+        saveData(data);
+        document.getElementById("nuevaCatNombre").value = "";
+        renderCategoriasList();
+        populateCategoriaSelect();
+    });
+    if (localStorage.getItem(STORAGE_KEY)) loadMensajeYAnimacion();
+    else { saveData({ mensaje: "", animacion: { activa: true, tipo: "confeti", mensaje: "🎉 Bienvenido", duracion: 5 }, categorias: [], productos: [] }); }
+</script>
+</body>
+</html>

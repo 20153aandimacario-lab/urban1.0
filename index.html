@@ -3,409 +3,480 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Catálogo de Repuestos - TuNombre</title>
+    <title>UrbanTech - Catálogo</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
         body {
-            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
-            background: #f4f9fe;
-            color: #1a2c3e;
-            padding: 1.5rem;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f5f5;
+            color: #1e1e1e;
+            overflow-x: hidden;
         }
-
+        .main-header {
+            background: #1e1e1e;
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid #c0392b;
+        }
+        .logo { font-size: 2.5rem; font-weight: 800; }
+        .logo span { color: #c0392b; }
+        .tagline { font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem; }
+        .floating-message {
+            background: #c0392b;
+            color: white;
+            text-align: center;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
         .container {
             max-width: 1300px;
             margin: 0 auto;
+            padding: 1.5rem;
         }
-
-        /* Encabezado */
-        .header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-
-        h1 {
-            font-size: 2.2rem;
-            background: linear-gradient(135deg, #1e5a6f, #1e6f5c);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            margin-bottom: 0.5rem;
-        }
-
-        .sub {
-            color: #2c6e5e;
-            font-weight: 500;
-            font-size: 1rem;
-        }
-
-        /* Buscador */
-        .search-box {
-            text-align: center;
-            margin: 2rem 0 1.5rem;
-        }
-
-        .search-box input {
-            width: 90%;
-            max-width: 480px;
-            padding: 12px 20px;
-            font-size: 1rem;
-            border: 2px solid #cbd5e1;
-            border-radius: 60px;
-            outline: none;
-            transition: all 0.2s ease;
-            background: white;
-        }
-
-        .search-box input:focus {
-            border-color: #1e6f5c;
-            box-shadow: 0 0 0 3px rgba(30, 111, 92, 0.2);
-        }
-
-        /* Filtros */
-        .filters {
+        .categories-bar {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             gap: 12px;
             margin-bottom: 2rem;
-            flex-wrap: wrap;
         }
-
-        .filter-btn {
+        .cat-btn {
             background: white;
-            border: none;
-            padding: 8px 22px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            padding: 8px 20px;
             border-radius: 40px;
+            font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
-            color: #1e293b;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         }
-
-        .filter-btn.active {
-            background: #1e6f5c;
+        .cat-btn.active {
+            background: #c0392b;
+            border-color: #c0392b;
             color: white;
         }
-
-        /* Grid de tarjetas */
+        .search-box {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .search-box input {
+            width: 90%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 60px;
+            font-size: 1rem;
+            outline: none;
+        }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 24px;
         }
-
         .card {
             background: white;
-            border-radius: 28px;
-            padding: 1.3rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
-            border-left: 5px solid #1e6f5c;
+            border-radius: 24px;
+            padding: 1.2rem;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+            border-left: 6px solid #c0392b;
         }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.1);
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
-
-        .marca-modelo {
+        .product-title span {
+            font-weight: 400;
+            color: #555;
+        }
+        .detail {
+            font-size: 0.85rem;
+            margin: 6px 0;
+            color: #2c3e2f;
+        }
+        .price {
             font-size: 1.3rem;
             font-weight: 700;
-            color: #0f2b3d;
-            margin-bottom: 8px;
-            word-break: break-word;
+            color: #c0392b;
+            margin-top: 10px;
         }
-
-        .marca-modelo span {
-            font-weight: 400;
-            color: #4a6a7e;
-        }
-
-        .info-line {
-            margin: 6px 0;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .precio {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #1e6f5c;
-            margin-top: 12px;
-        }
-
-        .badge {
+        .category-badge {
             display: inline-block;
-            background: #e6f7f2;
-            color: #1e6f5c;
+            background: #1e1e1e;
+            color: white;
             font-size: 0.7rem;
-            font-weight: 600;
             padding: 4px 12px;
             border-radius: 30px;
             margin-top: 8px;
         }
-
-        .loading,
-        .no-results {
+        .loading, .no-results, .welcome-message {
             text-align: center;
             grid-column: 1 / -1;
             padding: 3rem;
-            font-size: 1.1rem;
-            color: #5b6e8c;
+            font-size: 1.2rem;
+            color: #777;
         }
-
         footer {
             text-align: center;
             margin-top: 3rem;
+            padding: 1.5rem;
             font-size: 0.75rem;
-            color: #6c7e97;
-            border-top: 1px solid #e2edf2;
-            padding-top: 2rem;
+            color: #888;
+            border-top: 1px solid #e0e0e0;
         }
-
+        /* Globos y nieve flotantes */
+        .balloon, .snowflake {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2rem;
+            animation: floatUp 4s ease-in forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(20deg); opacity: 0; }
+        }
+        .snowflake {
+            font-size: 1rem;
+            animation: fall 5s linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        /* Modal de bienvenida */
+        .welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(3px);
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 40px;
+            padding: 2rem;
+            text-align: center;
+            max-width: 500px;
+            width: 80%;
+            border-top: 8px solid #c0392b;
+        }
+        .welcome-card p {
+            margin: 1rem 0;
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+        }
+        .close-welcome {
+            background: #1e1e1e;
+            color: white;
+            border: none;
+            padding: 8px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
         @media (max-width: 640px) {
-            body {
-                padding: 1rem;
-            }
-            h1 {
-                font-size: 1.7rem;
-            }
-            .grid {
-                grid-template-columns: 1fr;
-            }
+            .grid { grid-template-columns: 1fr; }
+            .logo { font-size: 1.8rem; }
         }
     </style>
 </head>
 <body>
+<header class="main-header">
+    <div class="logo">URBAN<span>TECH</span></div>
+    <div class="tagline">Repuestos · Pantallas · Servicios</div>
+</header>
+<div id="floatingMessage" class="floating-message"></div>
 <div class="container">
-    <div class="header">
-        <h1>🔧 Catálogo de Repuestos</h1>
-        <div class="sub">Marca · Modelo · Calidad · Color · Precio</div>
-    </div>
-
+    <div id="categoriesContainer" class="categories-bar"></div>
     <div class="search-box">
         <input type="text" id="searchInput" placeholder="🔍 Buscar por marca, modelo, calidad o color...">
     </div>
-
-    <div class="filters">
-        <button class="filter-btn active" data-filter="all">📦 Todos</button>
-        <button class="filter-btn" data-filter="repuesto">🛞 Repuestos</button>
-        <button class="filter-btn" data-filter="servicio">🛠️ Servicios</button>
-    </div>
-
     <div id="productsContainer" class="grid">
-        <div class="loading">🔄 Cargando productos desde Google Sheets...</div>
+        <div class="welcome-message">🎉 ¡Bienvenido a UrbanTech! 🎉<br><br>Selecciona una categoría para ver nuestros productos.</div>
     </div>
-
-    <footer>
-        📍 Datos sincronizados desde tu hoja de cálculo · Actualización automática
-    </footer>
 </div>
+<footer>© UrbanTech - Datos actualizados en tiempo real</footer>
 
 <script>
-    // ============================================================
-    // ✅ TU URL CORRECTA (formato CSV listo para usar)
-    // ============================================================
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSRBixIkKm5QW6rWfi37wa6VOSshRXDiYGDwiNP0dSTi6wFHuRNlpZ0GyDaNwnb3g/pub?output=csv";
+    // ==================== CONFIGURACIÓN ====================
+    const STORAGE_KEY = "urbanTechData";
 
-    // Estado global
-    let allProducts = [];
-    let currentFilter = "all";
-    let searchTerm = "";
+    const defaultData = {
+        mensaje: "📢 Ofertas especiales en pantallas Apple y RSIM. ¡Consulta garantía!",
+        animacion: {
+            activa: true,
+            tipo: "confeti",
+            mensaje: "🎉 ¡Bienvenido a UrbanTech! 🎉\nDisfruta de nuestros productos.",
+            duracion: 5
+        },
+        categorias: [
+            { id: "cat1", nombre: "Pantallas" },
+            { id: "cat2", nombre: "RSIM" },
+            { id: "cat3", nombre: "Servicios" }
+        ],
+        productos: [
+            { id: 1, nombre: "Pantalla Apple 6", marca: "Apple", modelo: "6", calidad: "AAA", color: "Negro", precio: "Q110,00", categoriaId: "cat1" },
+            { id: 2, nombre: "RSIM MKSD NEGRA", marca: "RSIM", modelo: "MKSD NEGRA", calidad: "-", color: "-", precio: "Q75", categoriaId: "cat2" }
+        ]
+    };
 
-    // Elementos del DOM
-    const container = document.getElementById("productsContainer");
-    const searchInput = document.getElementById("searchInput");
-    const filterBtns = document.querySelectorAll(".filter-btn");
-
-    // Cargar datos desde Google Sheets (CSV)
-    async function loadData() {
-        try {
-            container.innerHTML = `<div class="loading">📡 Conectando con Google Sheets...</div>`;
-            const response = await fetch(CSV_URL);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const csvText = await response.text();
-            parseCSV(csvText);
-        } catch (error) {
-            console.error("Error al cargar:", error);
-            container.innerHTML = `<div class="no-results">⚠️ No se pudo cargar el catálogo. Verifica que la hoja esté publicada como CSV (Archivo → Publicar en la web → CSV).<br><br>📌 Detalle: ${error.message}</div>`;
+    function initData() {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+        } else {
+            let data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (!data.animacion) data.animacion = defaultData.animacion;
+            if (data.categorias && data.categorias[0] && data.categorias[0].icono) {
+                data.categorias = data.categorias.map(c => ({ id: c.id, nombre: c.nombre }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
         }
     }
+    function getData() { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
 
-    // Convertir CSV en array de objetos
-    function parseCSV(csvText) {
-        const lines = csvText.split(/\r?\n/);
-        if (lines.length < 2) {
-            allProducts = [];
-            render();
-            return;
-        }
+    // ==================== ANIMACIÓN DE CONFETI CASERA (SIN LIBRERÍA EXTERNA) ====================
+    function lanzarConfeti(segundos) {
+        const canvas = document.createElement('canvas');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '99999';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
 
-        // Obtener cabeceras y normalizarlas (minúsculas, sin espacios)
-        const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+        const particles = [];
+        const colors = ['#c0392b', '#1e1e1e', '#f1c40f', '#e67e22', '#2ecc71', '#3498db'];
 
-        // Índices esperados (tus columnas exactas)
-        const idxMarca = headers.indexOf("marca");
-        const idxModelo = headers.indexOf("modelo");
-        const idxCalidad = headers.indexOf("calidad");
-        const idxColor = headers.indexOf("color");
-        const idxPrecio = headers.indexOf("precio unidad");
-        const idxTipo = headers.indexOf("tipo");   // opcional, si no existe todo es repuesto
-
-        if (idxMarca === -1 || idxModelo === -1) {
-            console.warn("Faltan columnas 'marca' o 'modelo'");
-            container.innerHTML = `<div class="no-results">⚠️ La hoja debe tener columnas 'Marca' y 'Modelo' como mínimo.</div>`;
-            allProducts = [];
-            render();
-            return;
-        }
-
-        const products = [];
-
-        for (let i = 1; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (line === "") continue;
-
-            // Parseo manual de CSV respetando comillas
-            const row = parseCSVRow(line);
-            if (row.length === 0) continue;
-
-            const marca = row[idxMarca]?.trim() || "";
-            const modelo = row[idxModelo]?.trim() || "";
-            if (marca === "" && modelo === "") continue;
-
-            const calidad = idxCalidad !== -1 ? (row[idxCalidad]?.trim() || "") : "";
-            const color = idxColor !== -1 ? (row[idxColor]?.trim() || "") : "";
-            let precio = idxPrecio !== -1 ? (row[idxPrecio]?.trim() || "") : "";
-            let tipoRaw = idxTipo !== -1 ? (row[idxTipo]?.trim().toLowerCase() || "") : "";
-
-            // Limpiar precio (conservar símbolos comunes)
-            precio = precio.replace(/[^\d\.,€$]/g, '');
-
-            // Determinar tipo: si la columna 'tipo' dice 'servicio' -> servicio, sino repuesto
-            const tipo = (tipoRaw === "servicio") ? "servicio" : "repuesto";
-
-            products.push({
-                marca: marca,
-                modelo: modelo,
-                calidad: calidad,
-                color: color,
-                precio: precio || "Consultar",
-                tipo: tipo
+        for (let i = 0; i < 200; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 5 + 2,
+                speedX: (Math.random() - 0.5) * 3,
+                speedY: Math.random() * 8 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                rotationSpeed: (Math.random() - 0.5) * 10
             });
         }
 
-        allProducts = products;
-        render();
-    }
+        let startTime = Date.now();
+        let animationId = null;
 
-    // Función robusta para dividir fila CSV (respeta comillas)
-    function parseCSVRow(str) {
-        const result = [];
-        let inQuote = false;
-        let current = "";
-        for (let i = 0; i < str.length; i++) {
-            const ch = str[i];
-            if (ch === '"') {
-                inQuote = !inQuote;
-            } else if (ch === ',' && !inQuote) {
-                result.push(current.trim());
-                current = "";
-            } else {
-                current += ch;
+        function draw() {
+            const now = Date.now();
+            if (now - startTime >= segundos * 1000) {
+                cancelAnimationFrame(animationId);
+                canvas.remove();
+                return;
             }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let p of particles) {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.rotation += p.rotationSpeed;
+                if (p.y > canvas.height + 50) {
+                    p.y = -50;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < -50) p.x = canvas.width + 50;
+                if (p.x > canvas.width + 50) p.x = -50;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+            }
+            animationId = requestAnimationFrame(draw);
         }
-        result.push(current.trim());
-        return result;
+        draw();
     }
 
-    // Filtrar según búsqueda y tipo (repuesto/servicio)
+    // Animaciones de globos y nieve (ya funcionaban)
+    function generarGlobos(segundos) {
+        const interval = setInterval(() => {
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon';
+            balloon.textContent = ['🎈', '🎈', '🎈', '🎉', '🎊'][Math.floor(Math.random() * 5)];
+            balloon.style.left = Math.random() * 100 + '%';
+            balloon.style.fontSize = (1.5 + Math.random() * 1.5) + 'rem';
+            balloon.style.animationDuration = (3 + Math.random() * 2) + 's';
+            document.body.appendChild(balloon);
+            setTimeout(() => balloon.remove(), 5000);
+        }, 250);
+        setTimeout(() => clearInterval(interval), segundos * 1000);
+    }
+
+    function generarNieve(segundos) {
+        const interval = setInterval(() => {
+            const snow = document.createElement('div');
+            snow.className = 'snowflake';
+            snow.textContent = ['❄️', '❄️', '⛄', '❄️'][Math.floor(Math.random() * 4)];
+            snow.style.left = Math.random() * 100 + '%';
+            snow.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+            snow.style.animationDuration = (4 + Math.random() * 3) + 's';
+            document.body.appendChild(snow);
+            setTimeout(() => snow.remove(), 6000);
+        }, 200);
+        setTimeout(() => clearInterval(interval), segundos * 1000);
+    }
+
+    function ejecutarAnimacion(tipo, segundos) {
+        if (tipo === 'confeti') lanzarConfeti(segundos);
+        else if (tipo === 'globos') generarGlobos(segundos);
+        else if (tipo === 'nieve') generarNieve(segundos);
+    }
+
+    function mostrarModalBienvenida(mensaje, segundos) {
+        if (!mensaje || mensaje.trim() === "") return;
+        const modal = document.createElement('div');
+        modal.className = 'welcome-modal';
+        modal.innerHTML = `
+            <div class="welcome-card">
+                <h3>✨ UrbanTech ✨</h3>
+                <p>${escapeHtml(mensaje).replace(/\n/g, '<br>')}</p>
+                <button class="close-welcome">Cerrar</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('.close-welcome').addEventListener('click', () => modal.remove());
+        setTimeout(() => { if (modal) modal.remove(); }, segundos * 1000 + 2000);
+    }
+
+    // ==================== UI PRINCIPAL ====================
+    let currentCategoryId = null;
+    let searchTerm = "";
+    const categoriesContainer = document.getElementById("categoriesContainer");
+    const productsContainer = document.getElementById("productsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const floatingMsgDiv = document.getElementById("floatingMessage");
+
+    function loadFloatingMessage() {
+        const data = getData();
+        floatingMsgDiv.textContent = data?.mensaje || "UrbanTech - Calidad y garantía";
+    }
+
+    function renderCategories() {
+        const data = getData();
+        if (!data) return;
+        let html = `<button class="cat-btn ${currentCategoryId === null ? 'active' : ''}" data-cat-id="">📦 Todos</button>`;
+        data.categorias.forEach(cat => {
+            html += `<button class="cat-btn ${currentCategoryId === cat.id ? 'active' : ''}" data-cat-id="${cat.id}">${escapeHtml(cat.nombre)}</button>`;
+        });
+        categoriesContainer.innerHTML = html;
+        document.querySelectorAll(".cat-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentCategoryId = btn.getAttribute("data-cat-id") || null;
+                renderCategories();
+                renderProducts();
+            });
+        });
+    }
+
     function getFilteredProducts() {
-        let filtered = allProducts;
-
-        // Filtro por tipo (repuesto / servicio)
-        if (currentFilter !== "all") {
-            filtered = filtered.filter(p => p.tipo === currentFilter);
-        }
-
-        // Filtro por texto de búsqueda
+        const data = getData();
+        if (!data) return [];
+        let productos = data.productos || [];
+        if (currentCategoryId === null && searchTerm.trim() === "") return [];
+        if (currentCategoryId !== null) productos = productos.filter(p => p.categoriaId === currentCategoryId);
         if (searchTerm.trim() !== "") {
             const term = searchTerm.trim().toLowerCase();
-            filtered = filtered.filter(p =>
-                p.marca.toLowerCase().includes(term) ||
-                p.modelo.toLowerCase().includes(term) ||
-                p.calidad.toLowerCase().includes(term) ||
-                p.color.toLowerCase().includes(term) ||
-                p.precio.toLowerCase().includes(term)
+            productos = productos.filter(p =>
+                p.nombre.toLowerCase().includes(term) ||
+                (p.marca && p.marca.toLowerCase().includes(term)) ||
+                (p.modelo && p.modelo.toLowerCase().includes(term)) ||
+                (p.calidad && p.calidad.toLowerCase().includes(term)) ||
+                (p.color && p.color.toLowerCase().includes(term)) ||
+                (p.precio && p.precio.toLowerCase().includes(term))
             );
         }
-        return filtered;
+        return productos;
     }
 
-    // Renderizar las tarjetas en pantalla
-    function render() {
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+    }
+
+    function renderProducts() {
         const filtered = getFilteredProducts();
+        const data = getData();
+        const catMap = new Map(data.categorias.map(c => [c.id, c.nombre]));
 
         if (filtered.length === 0) {
-            container.innerHTML = `<div class="no-results">✨ No hay productos o servicios que coincidan con tu búsqueda.</div>`;
+            if (currentCategoryId === null && searchTerm.trim() === "") {
+                productsContainer.innerHTML = `<div class="welcome-message">🎉 ¡Bienvenido a UrbanTech! 🎉<br><br>Selecciona una categoría para ver nuestros productos.</div>`;
+            } else {
+                productsContainer.innerHTML = `<div class="no-results">✨ No hay productos que coincidan.</div>`;
+            }
             return;
         }
 
         let html = "";
-        for (const p of filtered) {
+        for (let p of filtered) {
             html += `
                 <div class="card">
-                    <div class="marca-modelo">
-                        ${escapeHtml(p.marca)} <span>${escapeHtml(p.modelo)}</span>
-                    </div>
-                    ${p.calidad ? `<div class="info-line">🔧 Calidad: ${escapeHtml(p.calidad)}</div>` : ""}
-                    ${p.color ? `<div class="info-line">🎨 Color: ${escapeHtml(p.color)}</div>` : ""}
-                    <div class="precio">💰 ${escapeHtml(p.precio)}</div>
-                    <div class="badge">${p.tipo === "servicio" ? "🛠️ Servicio" : "🔩 Repuesto"}</div>
+                    <div class="product-title">${escapeHtml(p.marca)} <span>${escapeHtml(p.modelo)}</span></div>
+                    ${p.calidad && p.calidad !== "-" ? `<div class="detail">🔧 Calidad: ${escapeHtml(p.calidad)}</div>` : ""}
+                    ${p.color && p.color !== "-" ? `<div class="detail">🎨 Color: ${escapeHtml(p.color)}</div>` : ""}
+                    <div class="price">💰 ${escapeHtml(p.precio)}</div>
+                    <div class="category-badge">${escapeHtml(catMap.get(p.categoriaId) || "Sin categoría")}</div>
                 </div>
             `;
         }
-        container.innerHTML = html;
+        productsContainer.innerHTML = html;
     }
 
-    // Protección contra HTML malicioso
-    function escapeHtml(str) {
-        if (!str) return "";
-        return str.replace(/[&<>]/g, function(m) {
-            if (m === '&') return '&amp;';
-            if (m === '<') return '&lt;';
-            if (m === '>') return '&gt;';
-            return m;
-        });
+    function refreshUI() {
+        loadFloatingMessage();
+        renderCategories();
+        renderProducts();
     }
 
-    // --- EVENTOS ---
+    window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) refreshUI();
+    });
     searchInput.addEventListener("input", (e) => {
         searchTerm = e.target.value;
-        render();
+        renderProducts();
     });
 
-    filterBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            filterBtns.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentFilter = btn.getAttribute("data-filter");
-            render();
-        });
-    });
+    initData();
+    refreshUI();
 
-    // Iniciar la carga de datos
-    loadData();
+    // Lanzar animación al cargar
+    setTimeout(() => {
+        const data = getData();
+        if (data && data.animacion && data.animacion.activa) {
+            const tipo = data.animacion.tipo || "confeti";
+            let duracion = parseInt(data.animacion.duracion) || 5;
+            duracion = Math.min(180, Math.max(1, duracion));
+            const mensaje = data.animacion.mensaje || "";
+            if (mensaje.trim() !== "") mostrarModalBienvenida(mensaje, duracion);
+            ejecutarAnimacion(tipo, duracion);
+        } else {
+            // Por defecto, confeti 3 segundos
+            ejecutarAnimacion("confeti", 3);
+        }
+    }, 500);
 </script>
 </body>
 </html>
